@@ -37,14 +37,21 @@ flowchart TD
 
 ## Deployment
 
-- Clone repository to host
-- Create `.env` file
-- Run `docker compose up --env-file ../.env --detach` in `/doco-cd`
-
-### Env file
-
+```sh
+sudo mkdir -p /opt/doco-cd
+cd /opt/doco-cd
+sudo touch bws-access-token
+sudo chmod 600 bws-access-token
+< set the value of the token file>
+sudo wget https://raw.githubusercontent.com/jamesdkelly88/monitoring-lab/refs/heads/main/doco-cd/docker-compose.yml -O docker-compose.yml
+docker compose up -d
 ```
-TBD - bitwarden and slack secrets
+
+### Test secret
+
+```sh
+docker exec -it test sh
+echo $TEST
 ```
 
 ### Port mappings

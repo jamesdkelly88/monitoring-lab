@@ -1,4 +1,16 @@
+name: doco-cd
+working_dir: doco-cd
+compose_files: [docker-compose.yml]
+timeout: 120
+---
+name: apps
 working_dir: apps/
-auto_discover: true
-auto_discover_opts:
+compose_files: [docker-compose.yml]
+auto_discovery:
+  enabled: true
   depth: 1
+  delete: true
+  remove_volumes: false
+  remove_images: true
+external_secrets_paths:
+- path: 0d0b9f7e-5edf-42c9-a76d-b02701126382:a0a61b7b-da82-46c9-adac-b392013da22b

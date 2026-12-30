@@ -1,0 +1,8 @@
+services:
+  test:
+    container_name: test
+    image: busybox:latest
+    command: sh -c "while true; do sleep 3600; done"
+    restart: unless-stopped
+    environment:
+      TEST: ${TEST}

@@ -1,2 +1,5 @@
 # Environments
 .env
+
+# Secrets
+bws_access_token
