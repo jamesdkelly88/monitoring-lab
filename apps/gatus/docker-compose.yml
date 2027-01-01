@@ -1,0 +1,20 @@
+services:
+  gatus:
+    container_name: gatus
+    image: ghcr.io/twin/gatus:v5.38.0
+    restart: unless-stopped
+    volumes:
+      - ./config.yaml:/config/config.yaml
+      - data:/data
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    ports:
+      - 8888:8080
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_GATUS}
+
+networks:
+  default: 
+    name: gatus
+
+volumes:
+  data:

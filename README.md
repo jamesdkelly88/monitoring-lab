@@ -6,17 +6,16 @@ Homelab monitoring configuration using `doco-cd` and `renovate`, with automated 
 
 ```mermaid
 flowchart TD
+    bws["Bitwarden Secrets Manager"]
     d["doco-cd"]
     r["Renovate"]
     a["Apps"]
     c["Caddy Reverse Proxy"]
     gh["Github"]
     u["User"]
-    k["Uptime Kuma"]
-    ak["Auto Kuma"]
+    g["Gatus"]
     n["Apprise"]
     sl["Slack"]
-    bws["Bitwarden Secrets Manager"]
 
     d -- Get Secrets --> bws
     d -- Poll For Changes --> gh
@@ -24,12 +23,10 @@ flowchart TD
     r -- Pull Request --> gh
     d -- Discover and deploy --> a
     d -- Trigger --> n -- Notify --> sl --> u
-    ak -- Discover --> a
-    ak -- Configure --> k
-    k -- Monitor --> a
-    d -- Discover and deploy --> k
-    d -- Discover and deploy --> ak
+    g -- Monitor --> a
+    d -- Discover and deploy --> g
     d -- Discover and deploy --> c
+    g -- Alert --> sl
 
 
 
@@ -54,12 +51,24 @@ docker exec -it test sh
 echo $TEST
 ```
 
+### Adding a new app
+
+- Create a new folder in `apps`
+- Create a `docker-compose.yml` file in the folder
+- Define services and secrets (using `${SECRET_NAME}` syntax)
+- Create a `.env` file containing the necessary secrets
+- Run `docker compose --env-file .env up -d` to test the definition
+- Update the port mapping list below
+- Commit changes to the repository for `doco-cd` to deploy automatically to hosts
+- Run `docker compose down -v` to remove the app (including any volumes)
+
 ### Port mappings
 
 | Host port | Stack | Usage | Protocol |
 | --- | --- | --- | --- |
 | 8080 | Dozzle | WebUI | HTTP |
-| 8840 | WatchYourLAN | WebUI| HTTP |
+| 8840 | WatchYourLAN | WebUI | HTTP |
+| 8888 | Gatus | WebUI | HTTP |
 | 20211 | NetAlertX | WebUI | HTTP |
 <!-- | 5044 | Graylog | ? | ? |
 | 5140 | Graylog | ? | TCP/UDP |
@@ -106,12 +115,11 @@ reboot
 
 (Configuration done with personal email)
 
-- Create App - MonitorBot
-- Create Channel - monitoring
-- Add App to Channel
+- Create Channel for application
 - Visit [Slack API config](https://api.slack.com/apps)
+  - Create App - MonitorBot
   - Set Features/Incoming Webhooks to `On`
-  - Add new webhook for the monitoring channel
+  - Add new webhook for the channel
   - Copy the webhook url
 
 ## Tools
@@ -119,6 +127,10 @@ reboot
 ### Dozzle
 
 Docker log monitoring
+
+### Gatus
+
+Status monitor (HTTP, DNS, Ping, certificates, TCP etc) with alerting to Slack
 
 ### Graylog
 
