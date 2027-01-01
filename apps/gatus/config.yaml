@@ -1,0 +1,86 @@
+ui:
+  dashboard-subheading: Home Network monitoring
+announcements:
+- timestamp: 2026-12-13T12:00:00Z
+  type: outage
+  message: Jellyfin is down due to hardware failure
+alerting:
+  slack:
+    webhook-url: "${SLACK_WEBHOOK_URL}"
+    default-alert:
+      failure-threshold: 3
+      success-threshold: 2
+      send-on-resolved: true
+storage:
+  type: sqlite
+  path: /data/data.db
+endpoints:
+- name: Azure DevOps
+  group: Agents
+  url: icmp://rp08.lan
+  conditions:
+  - "[CONNECTED] == true"
+  alerts:
+  - type: slack
+- name: DuckDNS (Live)
+  group: DNS
+  url: "1.1.1.1"
+  dns:
+    query-name: "jk88.duckdns.org"
+    query-type: "A"
+  conditions:
+  - "[DNS_RCODE] == NOERROR" 
+  - "[BODY] == 192.168.88.56"  
+  alerts:
+  - type: slack
+- name: Firecracker
+  group: Hypervisors
+  url: icmp://dt02.lan
+  conditions:
+  - "[CONNECTED] == true"
+- name: Homer
+  group: Apps
+  url: https://homer.jk88.duckdns.org
+  conditions:
+  - '[STATUS] == 200'
+  - '[CERTIFICATE_EXPIRATION] > 7d'
+  client:
+    insecure: true
+  alerts:
+  - type: slack
+- name: Hyper-V
+  group: Hypervisors
+  url: icmp://dt04.lan
+  conditions:
+  - "[CONNECTED] == true"
+- name: Jellyfin
+  group: Apps
+  url: http://jellyfin:8096
+  conditions:
+  - '[STATUS] == 200'
+  alerts:
+  - type: slack
+- name: Netbird
+  group: Network
+  url: icmp://dt07.lan
+  conditions:
+  - "[CONNECTED] == true"
+  alerts:
+  - type: slack
+- name: Pi-hole
+  group: Network
+  url: http://pi.hole:8080/admin
+  conditions:
+  - '[STATUS] == 200'
+  alerts:
+  - type: slack
+- name: Proxmox
+  group: Hypervisors
+  url: icmp://dt03.lan
+  conditions:
+  - "[CONNECTED] == true"
+- name: XCP-ng
+  group: Hypervisors
+  url: icmp://dt08.lan
+  conditions:
+  - "[CONNECTED] == true"
